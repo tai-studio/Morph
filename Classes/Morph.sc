@@ -1,6 +1,5 @@
 Morph {
-	var <deviceID;
-	var <>binary;
+	var <deviceID, <recvPort;
 	var <oscResponders;
 	var <deviceSpecs;
 	var <>avgAction, <>syncAction;
@@ -10,8 +9,8 @@ Morph {
 	var <contactProto, <contactDeviceProto, <avgProto, <updatedContacts, <maxContacts=16;
 	var gui;
 
-	*new{|deviceID = 0|
-		^super.newCopyArgs(deviceID).init;
+	*new{|deviceID = 0, recvPort = 57120|
+		^super.newCopyArgs(deviceID, recvPort).init;
 	}
 
 	contacts {
@@ -120,31 +119,6 @@ Morph {
 		// all responders
 		oscResponders = ();
 	}
-
-	runBinary {|scanDetail = 2, force = false|
-		var sendPort = NetAddr.localAddr.port;
-		var command = format("% -d% -p%", binary, scanDetail, sendPort);
-
-
-		var commandRunning = false;
-
-
-		force.if({
-			// kill all morphs
-			"pkill %".format(this.binary).systemCmd;
-		}, {
-			// determine if there's a process
-			commandRunning = "pgrep -f %".format(this.binary).systemCmd == 0;
-		});
-
-
-
-		commandRunning.if({
-			"Morph process already running, use runBinary(force: true) to force restart.".inform;
-		}, {
-			command.postln.runInTerminal;
-		})
-	}
 	start {|force = false|
 		this.makeResponders(force);
 	}
@@ -198,7 +172,7 @@ Morph {
 					\tForce, tForce,
 					\wDist, wDist,
 					]);
-				}, "/contactAvg", argTemplate: [deviceID]),
+				}, "/contactAvg", argTemplate: [deviceID], recvPort: recvPort),
 
 			\contact: OSCFunc({|msg, time|
 				var myVals, myPrevVals, myDeviceVals, myDevicePrevVals;
@@ -238,7 +212,7 @@ Morph {
 					]);
 
 
-				}, "/contact", argTemplate: [deviceID]),
+				}, "/contact", argTemplate: [deviceID], recvPort: recvPort),
 
 			\delta: OSCFunc({|msg, time| // delta
 				var myVals, myPrevVals, myDeviceVals, myDevicePrevVals;
@@ -265,7 +239,7 @@ Morph {
 					\dForce, dForce,
 					\dArea,  dArea,
 					]);
-				}, "/contactDelta", argTemplate: [deviceID]),
+				}, "/contactDelta", argTemplate: [deviceID], recvPort: recvPort),
 
 			\bb: OSCFunc({|msg, time| // BoundingBox
 				var myVals, myPrevVals, myDeviceVals, myDevicePrevVals;
@@ -292,7 +266,7 @@ Morph {
 					\maxX, maxX,
 					\maxY, maxY,
 					]);
-				}, "/contactBB", argTemplate: [deviceID]),
+				}, "/contactBB", argTemplate: [deviceID], recvPort: recvPort),
 
 			\peak: OSCFunc({|msg, time| // peak
 				var myVals, myPrevVals, myDeviceVals, myDevicePrevVals;
@@ -316,7 +290,7 @@ Morph {
 					\peakY, peakY,
 					\peakForce, peakForce,
 					]);
-				}, "/contactPeak", argTemplate: [deviceID]),
+				}, "/contactPeak", argTemplate: [deviceID], recvPort: recvPort),
 
 			\sync: OSCFunc({|msg, time| // sync
 				var name, deviceID, updatedContactIDs;
@@ -364,7 +338,7 @@ Morph {
 					{gui.window.refresh}.defer;
 				}
 
-			}, "sync", argTemplate: [deviceID]),
+			}, "sync", argTemplate: [deviceID], recvPort: recvPort),
 		)
 	}
 

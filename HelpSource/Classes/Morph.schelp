@@ -19,18 +19,12 @@ METHOD:: new
 create new instance
 argument:: deviceID
 the id of the sensel morph (currently only teletype::0:: supported)
+argument:: recvPort
+UDPport on which the OSC messages arrive
 
 INSTANCEMETHODS::
 
 PRIVATE:: init, prAddDefaultSpecs, contactProto, avgProto, makeResponders, oscResponders, freeResponders, guiClosed
-
-METHOD:: runBinary
-run the TELETYPE::senselosc:: binary in a terminal
-argument:: scanDetail
-set scanning detail (0: low, 1:med, 2:high)
-
-METHOD:: binary
-binary path to the TELETYPE::senselosc:: binary.
 
 
 METHOD:: start
@@ -46,6 +40,9 @@ stop operating
 METHOD:: deviceID
 RETURNS:: device ID
 
+METHOD:: recvPort
+RETURNS:: UDP port on which the instance listens to messages
+
 METHOD:: deviceSpecs
 RETURNS:: Dictionary of link::Classes/ControlSpec::s used to normalise incoming values.
 
@@ -57,7 +54,7 @@ Each contact has the following elements stored. Ranges are normalised (teletype:
 
 table::
 ## teletype::state:: || one of code::[\invalid, \start, \drag, \end]::, raw values are code::[0, 1, 2, 3]::
-## teletype::x:: || x-pos 
+## teletype::x:: || x-pos
 ## teletype::y:: || y-pos
 ## teletype::force:: || pressure
 ## teletype::area:: || covered area
@@ -82,7 +79,7 @@ table::
 The teletype::avg:: has the following elements stored. Ranges are normalised (teletype::vals.avg::) or raw (teletype::deviceVals.avg::, in sensels or gram).
 
 table::
-## teletype::\numContacts:: || number of contacts (normalised: code::i/16::) 
+## teletype::\numContacts:: || number of contacts (normalised: code::i/16::)
 ## teletype::\x:: || average x-pos
 ## teletype::\y:: || average y-pos
 ## teletype::\force:: || average pressure
@@ -91,7 +88,7 @@ table::
 ## teletype::\wX:: || force-weighted x-pos
 ## teletype::\wY:: || force-weighted y-pos
 ## teletype::\tForce:: || summed forces of all contacts
-## teletype::\wDist:: || average distance between weighted average position and all contacts  
+## teletype::\wDist:: || average distance between weighted average position and all contacts
 ::
 
 
@@ -106,6 +103,8 @@ RETURNS:: Dictionary of all stored average values (normalised)
 METHOD:: contacts
 RETURNS:: Array of all stored contact values (normalised)
 
+METHOD:: maxContacts
+RETURNS:: maximum number of contacts the Morph is capable to recognise
 
 METHOD:: vals, prevVals
 RETURNS:: Dictionary of all stored (previous) values (normalised)
@@ -116,9 +115,6 @@ RETURNS:: Dictionary of all stored (previous) values (raw)
 
 METHOD:: updatedContacts
 RETURNS:: Dictionary of all contacts that were updated in the last frame
-
-METHOD:: contactStates
-RETURNS:: Array of states, each one of code::[0, 1, 2, 3]::.
 
 
 SUBSECTION:: Actions
@@ -136,7 +132,7 @@ NUMBEREDLIST::
 ::
 
 METHOD:: avgAction
-code:: 
+code::
 avgAction = {|avgVals, morph| /* code */};
 ::
 
@@ -274,8 +270,8 @@ q.morph.contactDownAction = {|vals, id|
 q.morph.contactDragAction = {|vals, id|
 	q.synths[id].notNil.if({
 		q.synths[id].set(
-			\x, vals.x, 
-			\y, 1-vals.y, 
+			\x, vals.x,
+			\y, 1-vals.y,
 			\force, vals.force
 		)
 	})
@@ -345,6 +341,4 @@ q.morph.syncAction = {|avg, contacts, me|
 }
 )
 
-// you might need to run the binary
-q.morph.runBinary;
 ::
