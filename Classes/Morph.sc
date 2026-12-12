@@ -20,8 +20,6 @@ Morph {
 		^(vals.avg)
 	}
 	init {
-		binary = "~/vol/dev/interfacing/senselosc/build/apps/senselosc".standardizePath;
-
 		deviceSpecs = (
 			\state      : ReverseIdxItemsSpec([\invalid, \start, \drag, \end], 0), // in lfsaw.de quark
 			\numContacts: [0, maxContacts-1, \lin].asSpec,
